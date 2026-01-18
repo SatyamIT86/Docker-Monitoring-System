@@ -1,0 +1,56 @@
+# Docker Container Alert System
+# Production-ready Docker Compose configuration
+
+services:
+  # Backend API Service
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: docker-alert-backend
+    ports:
+      - "${API_PORT:-8000}:8000"
+    environment:
+      # API Configuration
+      - API_HOST=0.0.0.0
+      - API_PORT=8000
+      - API_KEY=${API_KEY:-}
+      - DEBUG=${DEBUG:-false}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+
+      # Firebase Configuration
+      - FIREBASE_CREDENTIALS_PATH=/app/credentials/firebase-service-account.json
+
+      # Monitoring Thresholds
+      - CPU_THRESHOLD=${CPU_THRESHOLD:-85}
+      - MEMORY_THRESHOLD=${MEMORY_THRESHOLD:-80}
+
+      # Polling & Cooldown
+      - POLL_INTERVAL=${POLL_INTERVAL:-5}
+      - ALERT_COOLDOWN=${ALERT_COOLDOWN:-60}
+    volumes:
+      # Mount Docker socket (read-only for security)
+      # For Linux/Mac:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      # For Windows, uncomment the following and comment the above:
+      # - //./pipe/docker_engine://./pipe/docker_engine
+
+      # Mount Firebase credentials
+      - ./credentials:/app/credentials:ro
+    restart: unless-stopped
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8000/health" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    networks:
+      - docker-alert-network
+    # Note: Running as root to access Docker socket
+    # For production, consider using a Docker socket proxy
+    # user: root
+
+networks:
+  docker-alert-network:
+    driver: bridge
+    name: docker-alert-network

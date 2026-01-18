@@ -1,0 +1,27 @@
+# Docker Container Alert System - Backend Dependencies
+
+# Web Framework
+fastapi>=0.109.0
+uvicorn[standard]>=0.27.0
+
+# Docker SDK
+docker>=7.0.0
+
+# Firebase Admin SDK
+firebase-admin>=6.4.0
+
+# Configuration & Validation
+pydantic>=2.5.0
+pydantic-settings>=2.1.0
+
+# Environment Variables
+python-dotenv>=1.0.0
+
+# Async Support
+asyncio-throttle>=1.0.2
+
+# Logging
+python-json-logger>=2.0.7
+
+# HTTP Client (for health checks)
+httpx>=0.26.0
