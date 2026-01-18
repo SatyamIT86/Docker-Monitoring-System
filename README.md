@@ -181,5 +181,3 @@ docker kill auto-test
 
 ---
 
-## 📄 License
-MIT License - Built for the community.
