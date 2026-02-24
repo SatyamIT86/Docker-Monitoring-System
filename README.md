@@ -7,6 +7,31 @@ A production-ready Docker container monitoring system that sends real-time push 
 ![Client](https://img.shields.io/badge/Client-Flutter-blue)
 ![Notifications](https://img.shields.io/badge/Notifications-FCM-orange)
 
+## 📸 Screenshots
+
+### 🖥️ Main Dashboard & Alert History
+
+<p align="center">
+  <img src="Screenshots/home.png" width="250" />
+  <img src="Screenshots/active-containers.png" width="250" />
+  <img src="Screenshots/alert-history.png" width="250" />
+</p>
+
+### ⚠️ Real-Time Alerts & Notifications
+
+<p align="center">
+  <img src="Screenshots/all-alerts.png" width="250" />
+  <img src="Screenshots/high-cpu.png" width="250" />
+  <img src="Screenshots/critical-push.png" width="250" />
+</p>
+
+### 📱 Push Notifications in Action
+
+<p align="center">
+  <img src="Screenshots/push-notifications-info.png" width="250" />
+  <img src="Screenshots/push-notifications-critical.png" width="250" />
+</p>
+
 ## 📋 Features
 
 ### Container Monitoring
@@ -67,27 +92,42 @@ graph TD
 
 ## 🚀 Complete Setup Walkthrough
 
-### 1️⃣ Firebase Project Setup (Required for Push)
+### 1️⃣ Clone the Repository
+```bash
+git clone https://github.com/YOUR_USERNAME/docker_alert_system.git
+cd docker_alert_system
+```
+
+### 2️⃣ Firebase Project Setup (Required for Push)
+Because Firebase credentials are secure and ignored by git, you must supply your own to run this application:
 1.  Go to the [Firebase Console](https://console.firebase.google.com).
 2.  Click **Add Project** and follow the setup wizard.
-3.  **Service Account**:
+3.  **Service Account (Backend)**:
     *   Navigate to **Project Settings** -> **Service Accounts**.
     *   Click **Generate new private key**.
-    *   Save this file as `credentials/firebase-service-account.json`.
-4.  **FCM Configuration**:
-    *   Ensure **Cloud Messaging** is enabled.
-    *   Download the `google-services.json` (for Android) and place it in `android/app/`.
+    *   Create a `credentials` folder in the project root: `mkdir credentials`
+    *   Save the downloaded JSON file as `credentials/firebase-service-account.json`.
+4.  **FCM Configuration (Frontend)**:
+    *   In the Firebase console, add an **Android app** to your project (Package name: `com.example.docker_alert_system`).
+    *   Download the `google-services.json` file.
+    *   Place it in the `android/app/` directory of this project.
 
-### 2️⃣ Backend Installation
-The backend requires access to the Docker socket.
+### 3️⃣ Backend Environment Setup
+You must configure your backend environment variables to start the server.
+
+1. Navigate to the backend directory: `cd backend`
+2. Copy the example environment file:
+   * Windows: `copy .env.example .env`
+   * Mac/Linux: `cp .env.example .env`
+3. Open `.env` and adjust the variables if needed. By default, it expects the `credentials` folder from the previous step.
+
+### 4️⃣ Install and Run Backend
+The backend requires access to the Docker socket. Make sure Docker Desktop / Docker daemon is running!
 
 ```bash
-# Navigate to project root
-cd docker_alert_system
-
-# Install Python dependencies
-cd backend
+# From the backend directory
 python -m venv venv
+
 # On Windows:
 venv\Scripts\activate
 # On Mac/Linux:
@@ -95,21 +135,21 @@ source venv/bin/activate
 
 pip install -r requirements.txt
 
-# Run the backend
+# Run the backend (it will start on port 8080)
 python main.py
 ```
 
-### 3️⃣ Flutter Client Installation
-Ensure you have the Flutter SDK installed and environment variables set.
+### 5️⃣ Install and Run Flutter Client
+Ensure you have the Flutter SDK installed and environment variables set. Open a *new* terminal window.
 
 ```bash
-# From the project root
+# From the docker_alert_system directory
 flutter pub get
 
 # To run on Android (Emulator or Device)
 flutter run
 
-# To run on Windows Desktop
+# To run on Windows Desktop (Monitor Mode only)
 flutter run -d windows
 ```
 
@@ -119,7 +159,7 @@ flutter run -d windows
 
 ### 🧪 Android Emulator (Recommended for Testing)
 *   **Requirements**: Emulator must be running **Google Play Services**.
-*   **Networking**: The app automatically uses `http://10.0.2.2:8000`. This alias points to your host computer's `localhost`.
+*   **Networking**: The app automatically uses `http://10.0.2.2:8080`. This alias points to your host computer's `localhost`.
 *   **Success Check**: You should see container data within 1-2 seconds of launching.
 
 ### 💻 Windows Desktop (Monitor Mode)
@@ -131,7 +171,7 @@ flutter run -d windows
 1.  Connect phone and PC to the **same Wi-Fi**.
 2.  Run `ipconfig` on your PC and copy the **IPv4 Address**.
 3.  Open the App Settings on your phone.
-4.  Update the **Backend URL** to `http://YOUR_IP:8000`.
+4.  Update the **Backend URL** to `http://YOUR_IP:8080`.
 5.  Tap **Test Connection**.
 
 ---

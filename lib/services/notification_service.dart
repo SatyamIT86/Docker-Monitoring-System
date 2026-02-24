@@ -7,7 +7,9 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import '../firebase_options.dart';
+import 'api_service.dart';
 
 /// Background message handler - must be top-level function
 @pragma('vm:entry-point')
@@ -30,6 +32,7 @@ class NotificationService {
   NotificationService._internal();
 
   final FirebaseMessaging _messaging = FirebaseMessaging.instance;
+  final FlutterLocalNotificationsPlugin _localNotifications = FlutterLocalNotificationsPlugin();
   String? _fcmToken;
   bool _initialized = false;
 
@@ -60,6 +63,24 @@ class NotificationService {
       // Set background message handler
       FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
 
+      // Initialize local notifications
+      const androidInit = AndroidInitializationSettings('@mipmap/ic_launcher');
+      const initSettings = InitializationSettings(android: androidInit);
+      await _localNotifications.initialize(
+        initSettings,
+      );
+
+      // Create high importance channel for Android
+      const channel = AndroidNotificationChannel(
+        'docker_alerts', // id matches backend
+        'Docker Alerts', // title
+        description: 'Notifications for Docker container events',
+        importance: Importance.high,
+      );
+      await _localNotifications
+          .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
+          ?.createNotificationChannel(channel);
+
       // Request notification permissions
       await _requestPermissions();
 
@@ -70,7 +91,17 @@ class NotificationService {
       _messaging.onTokenRefresh.listen((newToken) {
         debugPrint('FCM Token refreshed: ${newToken.substring(0, 20)}...');
         _fcmToken = newToken;
-        // TODO: Re-register token with backend
+        // Re-register token with backend
+        ApiService().registerToken(
+          token: newToken,
+          deviceType: kIsWeb ? 'web' : 'android',
+        ).then((result) {
+          if (result.success) {
+            debugPrint('✅ Refreshed FCM token registered with backend');
+          } else {
+            debugPrint('⚠️ Failed to register refreshed FCM token: ${result.error}');
+          }
+        });
       });
 
       // Handle foreground messages
@@ -150,6 +181,35 @@ class NotificationService {
     debugPrint('Title: ${message.notification?.title}');
     debugPrint('Body: ${message.notification?.body}');
     debugPrint('Data: ${message.data}');
+
+    final notification = message.notification;
+    final android = message.notification?.android;
+
+    if (notification != null && android != null && !kIsWeb) {
+      const androidDetails = AndroidNotificationDetails(
+        'docker_alerts',
+        'Docker Alerts',
+        channelDescription: 'Notifications for Docker container events',
+        importance: Importance.high,
+        priority: Priority.high,
+        playSound: true,
+        enableVibration: true,
+      );
+
+      const notificationDetails = NotificationDetails(
+        android: androidDetails,
+      );
+
+      final id = DateTime.now().millisecondsSinceEpoch % 100000;
+
+      _localNotifications.show(
+        id,
+        notification.title ?? 'Docker Alert',
+        notification.body ?? 'New event',
+        notificationDetails,
+        payload: jsonEncode(message.data),
+      );
+    }
 
     // Call callback if set
     onMessageReceived?.call(message);

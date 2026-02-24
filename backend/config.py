@@ -30,7 +30,7 @@ class Settings(BaseSettings):
     
     # API Settings
     API_HOST: str = "0.0.0.0"
-    API_PORT: int = 8000
+    API_PORT: int = 8080
     API_KEY: Optional[str] = Field(default=None, description="API key for endpoint protection")
     
     # Docker Settings

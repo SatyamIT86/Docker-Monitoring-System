@@ -183,17 +183,17 @@ class ApiService {
   /// Get the default base URL based on platform/environment
   static String getDefaultBaseUrl() {
     if (kIsWeb) {
-      return 'http://localhost:8000';
+      return 'http://localhost:8080';
     }
     
     // Android Emulator uses 10.0.2.2 to access the host machine
     if (defaultTargetPlatform == TargetPlatform.android) {
       // NOTE: This works for emulators. 
       // For physical devices, you must use your computer's local IP (e.g., 192.168.1.5)
-      return 'http://10.0.2.2:8000';
+      return 'http://10.0.2.2:8080';
     }
 
-    return 'http://localhost:8000';
+    return 'http://localhost:8080';
   }
 
   /// Configure the API service

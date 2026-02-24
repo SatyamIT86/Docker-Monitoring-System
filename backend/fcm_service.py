@@ -296,9 +296,6 @@ class FCMService:
                     notification=messaging.WebpushNotification(
                         icon="/icons/icon-192x192.png",
                         badge="/icons/badge-72x72.png"
-                    ),
-                    fcm_options=messaging.WebpushFCMOptions(
-                        link="/"
                     )
                 )
             )
